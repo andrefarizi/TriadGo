@@ -263,11 +263,13 @@
 
         function uploadProfilePicture(input) {
             if (!input.files[0]) return;
-            const body = new FormData();
-            body.append('profile_picture', input.files[0]);
-            fetch(@js(route('user.profile.upload')), {
-                method: 'POST', body,
-                headers: { Accept: 'application/json', 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content },
+            site.photo(input.files[0], 800).then((photo) => {
+                const body = new FormData();
+                body.append('profile_picture', photo);
+                return fetch(@js(route('user.profile.upload')), {
+                    method: 'POST', body,
+                    headers: { Accept: 'application/json', 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content },
+                });
             }).then((response) => response.json()).then((data) => {
                 if (!data.success) throw new Error(data.message);
                 document.getElementById('profileImage').src = data.profile_picture_url;

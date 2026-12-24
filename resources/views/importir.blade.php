@@ -254,7 +254,7 @@
 
                 @foreach ($productChunks as $index => $chunk)
                     <div class="product-slide {{ $index === 0 ? 'active' : '' }}" data-slide="{{ $index }}">
-                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 card-grid">
                             @foreach ($chunk as $product)
                                 <!-- FIXED: Product Card dengan Background yang Proper -->
                                 <div
@@ -273,13 +273,13 @@
                                                 class="w-32 h-32 mx-auto object-cover rounded-lg shadow-md mb-4" />
                                         @endif
 
-                                        <p class="product-description text-sm mb-4 line-clamp-3">
+                                        <p class="product-description lines-3 text-sm mb-4">
                                             {{ Str::limit($product->product_description, 80) }}
                                         </p>
 
                                         <!-- Price and Category -->
                                         <div class="mb-4">
-                                            <span class="category-badge px-3 py-1 rounded-full text-xs font-semibold">
+                                            <span class="category-badge inline-block max-w-full truncate align-top px-3 py-1 rounded-full text-xs font-semibold">
                                                 {{ $product->category }}
                                             </span>
                                             <p class="price text-lg font-bold mt-2">
@@ -301,10 +301,10 @@
                                             </div>
                                         @endif
                                         <div class="flex flex-col flex-1">
-                                            <p class="exporter-name text-sm font-bold">
+                                            <p class="exporter-name lines-1 text-sm font-bold">
                                                 {{ $product->user ? $product->user->name : 'Unknown Exporter' }}
                                             </p>
-                                            <p class="exporter-country text-xs font-semibold">
+                                            <p class="exporter-country lines-1 text-xs font-semibold">
                                                 {{ $product->user ? $product->user->country : 'Unknown Country' }}
                                             </p>
                                         </div>

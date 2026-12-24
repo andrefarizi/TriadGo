@@ -22,9 +22,17 @@
         });
         // A picture that cannot be loaded becomes the placeholder instead of a broken icon
         document.addEventListener('error', (e) => {
-            if (e.target.tagName !== 'IMG' || e.target.dataset.failed) return;
-            e.target.dataset.failed = '1';
-            e.target.src = @js(asset('images/no-image.svg'));
+            const img = e.target;
+            if (img.tagName !== 'IMG' || img.dataset.failed) return;
+            // A server that is just waking up can miss a picture: try once more before showing "no image"
+            if (!img.dataset.retried && img.src.startsWith(location.origin + '/')) {
+                const src = img.src;
+                img.dataset.retried = '1';
+                setTimeout(() => { if (img.src === src) img.src = src + (src.includes('?') ? '&' : '?') + 'retry=1'; }, 1500);
+                return;
+            }
+            img.dataset.failed = '1';
+            img.src = @js(asset('images/no-image.svg'));
         }, true);
         document.addEventListener('DOMContentLoaded', syncButtons);
         window.addEventListener('pageshow', apply); // "back" shows a stored copy of the page

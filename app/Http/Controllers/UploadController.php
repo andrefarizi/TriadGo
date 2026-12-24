@@ -10,7 +10,7 @@ use League\Flysystem\UnableToReadFile;
  */
 class UploadController extends Controller
 {
-    private const TYPES = ['jpg' => 'image/jpeg', 'jpeg' => 'image/jpeg', 'png' => 'image/png', 'gif' => 'image/gif'];
+    private const TYPES = ['jpg' => 'image/jpeg', 'jpeg' => 'image/jpeg', 'png' => 'image/png', 'gif' => 'image/gif', 'webp' => 'image/webp'];
 
     public function __invoke(string $folder, string $name)
     {

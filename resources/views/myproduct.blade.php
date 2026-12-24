@@ -110,7 +110,7 @@
 
         @if($products->count() > 0)
             <!-- Products Grid -->
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 slide-in" id="productsGrid">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 slide-in card-grid" id="productsGrid">
                 @foreach($products as $product)
                     <div class="product-card bg-white dark:bg-gray-800 rounded-lg shadow-md overflow-hidden flex flex-col justify-between h-full">
                         <div class="relative">
@@ -145,9 +145,9 @@
                         </div>
                         
                         <div class="p-6 flex flex-col flex-grow">
-                            <div class="flex justify-between items-start mb-2">
-                                <h3 class="text-xl font-bold text-gray-900 dark:text-white">{{ $product->product_name }}</h3>
-                                <span class="text-sm text-gray-500 dark:text-gray-400">SKU: {{ $product->product_sku }}</span>
+                            <div class="mb-2">
+                                <h3 class="text-xl font-bold text-gray-900 dark:text-white" title="{{ $product->product_name }}">{{ $product->product_name }}</h3>
+                                <p class="lines-1 text-sm text-gray-500 dark:text-gray-400">SKU: {{ $product->product_sku }}</p>
                             </div>
                             
                             <div class="mb-3">
@@ -161,23 +161,23 @@
                                     ];
                                     $colorClass = $categoryColors[$product->category] ?? 'bg-gray-100 dark:bg-gray-900 text-gray-800 dark:text-gray-200';
                                 @endphp
-                                <span class="inline-block {{ $colorClass }} px-3 py-1 rounded-full text-sm font-medium">
+                                <span class="inline-block max-w-full truncate align-top {{ $colorClass }} px-3 py-1 rounded-full text-sm font-medium">
                                     {{ $product->category }}
                                 </span>
                             </div>
                             
-                            <p class="text-gray-600 dark:text-gray-300 text-sm mb-4 line-clamp-2 flex-grow">
+                            <p class="text-gray-600 dark:text-gray-300 text-sm mb-4 lines-2">
                                 {{ Str::limit($product->product_description, 100) }}
                             </p>
                             
-                            <div class="flex justify-between items-center mb-4 mt-auto">
-                                <div>
+                            <div class="flex justify-between items-center gap-4 mb-4 mt-auto">
+                                <div class="whitespace-nowrap" style="flex: none">
                                     <p class="text-2xl font-bold text-blue-600 dark:text-blue-400">${{ number_format($product->price, 2) }}</p>
                                     <p class="text-sm text-gray-500 dark:text-gray-400">Stock: {{ $product->stock_quantity }} units</p>
                                 </div>
                                 <div class="text-right">
-                                    <p class="text-sm text-gray-500 dark:text-gray-400">Weight: {{ $product->weight }} kg</p>
-                                    <p class="text-sm text-gray-500 dark:text-gray-400">Origin: {{ $product->country_of_origin }}</p>
+                                    <p class="lines-1 text-sm text-gray-500 dark:text-gray-400">Weight: {{ $product->weight }} kg</p>
+                                    <p class="lines-1 text-sm text-gray-500 dark:text-gray-400" title="{{ $product->country_of_origin }}">Origin: {{ $product->country_of_origin }}</p>
                                 </div>
                             </div>
                             

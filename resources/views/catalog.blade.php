@@ -340,13 +340,13 @@
 
             <div class="mt-8">
                 @if(isset($products) && $products->count() > 0)
-                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 card-grid">
                         @foreach($products as $product)
                             <!-- FIXED: Product Card dengan CSS Classes -->
                             <div class="product shadow-md rounded-lg p-4 max-w-md hover:shadow-lg transition flex flex-col justify-between h-full">
                                 <a href="{{ route('product.detail.importir', $product->product_id) }}" class="flex flex-col flex-grow">
                                     <h5 class="text-xl font-bold mb-2">{{ $product->product_name }}</h5>
-                                    <h4 class="text-lg font-semibold mb-3">{{ $product->category }}</h4>
+                                    <h4 class="lines-1 text-lg font-semibold mb-3">{{ $product->category }}</h4>
 
                                     @if($product->product_image)
                                         <img loading="lazy" decoding="async" src="{{ asset($product->product_image) }}" alt="{{ $product->product_name }}"
@@ -356,12 +356,12 @@
                                             alt="No Image" class="w-full h-48 mx-auto object-cover rounded-md mb-3" />
                                     @endif
 
-                                    <p class="product-description text-md mt-2 mb-4 flex-grow">
+                                    <p class="product-description lines-3 text-md mt-2 mb-4">
                                         {{ Str::limit($product->product_description, 100) }}
                                     </p>
 
                                     <!-- Price and Stock Info -->
-                                    <div class="mb-4">
+                                    <div class="mb-4 mt-auto">
                                         <p class="price text-lg font-bold">
                                             ${{ number_format($product->price, 2) }}
                                         </p>
@@ -369,7 +369,7 @@
                                             Stock: {{ $product->stock_quantity }} units
                                         </p>
                                         @if($product->country_of_origin)
-                                            <p class="text-xs catalog-label mt-1">
+                                            <p class="lines-1 text-xs catalog-label mt-1">
                                                 Origin: {{ $product->country_of_origin }}
                                             </p>
                                         @endif
@@ -390,10 +390,10 @@
                                             </div>
                                         @endif
                                         <div class="flex flex-col">
-                                            <p class="user-name text-lg font-bold">
+                                            <p class="user-name lines-1 text-lg font-bold">
                                                 {{ $product->user ? $product->user->name : 'Unknown User' }}
                                             </p>
-                                            <p class="user-country text-md font-semibold">
+                                            <p class="user-country lines-1 text-md font-semibold">
                                                 {{ $product->user ? $product->user->country : 'Unknown Country' }}
                                             </p>
                                         </div>

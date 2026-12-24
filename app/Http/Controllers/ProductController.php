@@ -50,7 +50,7 @@ class ProductController extends Controller
             'stock_quantity' => 'required|integer|min:1|max:1000000000',
             'weight' => 'required|numeric|min:0.1',
             'country_of_origin' => ['required', 'string', \Illuminate\Validation\Rule::in(\App\Services\SeaRoute::countries())],
-            'product_image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:5120',
+            'product_image' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:5120',
             'request_id' => 'nullable|integer',
         ]);
 

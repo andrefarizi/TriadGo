@@ -5,9 +5,9 @@ namespace App\Services;
 use Illuminate\Support\Facades\Log;
 
 /**
- * Shrinks uploaded JPEG/PNG images in place (same path, same file name, same format):
+ * Shrinks uploaded JPEG/PNG/WebP images in place (same path, same file name, same format):
  *  - downscales so the longest side is at most $maxSide pixels (never upscales)
- *  - JPEG: re-encoded at quality 82 (progressive), EXIF orientation is applied first
+ *  - JPEG and WebP: re-encoded at quality 82, the EXIF orientation of a JPEG is applied
  *  - PNG : lossless re-compression, transparency is preserved
  *
  * The original file is only replaced when the result is meaningfully smaller.
@@ -19,6 +19,7 @@ class ImageOptimizer
     public const PROFILE_MAX_SIDE = 600;
 
     private const JPEG_QUALITY = 82;
+    private const MEMORY_LIMIT = 256 * 1024 * 1024;
     private const MIN_SAVING_RATIO = 0.9; // replace only if new size <= 90% of the original
 
     /**
@@ -40,22 +41,20 @@ class ImageOptimizer
             }
 
             [$width, $height, $type] = $info;
-            if (!in_array($type, [IMAGETYPE_JPEG, IMAGETYPE_PNG], true)) {
+            if (!in_array($type, [IMAGETYPE_JPEG, IMAGETYPE_PNG, IMAGETYPE_WEBP], true)) {
                 return ['reason' => 'unsupported type (GIF etc. are kept as-is)'] + $result;
             }
-
-            $image = $type === IMAGETYPE_JPEG ? @imagecreatefromjpeg($path) : @imagecreatefrompng($path);
-            if (!$image) {
-                return ['reason' => 'could not decode'] + $result;
+            if (!$this->fitsInMemory($width, $height)) {
+                return ['reason' => 'too many pixels, kept original'] + $result;
             }
 
-            if ($type === IMAGETYPE_JPEG) {
-                $image = $this->applyExifOrientation($image, $path);
-                if ($image === null) {
-                    return ['reason' => 'unknown EXIF orientation, kept original'] + $result;
-                }
-                $width = imagesx($image);
-                $height = imagesy($image);
+            $image = match ($type) {
+                IMAGETYPE_JPEG => @imagecreatefromjpeg($path),
+                IMAGETYPE_PNG => @imagecreatefrompng($path),
+                IMAGETYPE_WEBP => @imagecreatefromwebp($path),
+            };
+            if (!$image) {
+                return ['reason' => 'could not decode'] + $result;
             }
 
             // Downscale if needed
@@ -64,7 +63,7 @@ class ImageOptimizer
                 $newW = max(1, (int) round($width * $scale));
                 $newH = max(1, (int) round($height * $scale));
                 $resized = imagecreatetruecolor($newW, $newH);
-                if ($type === IMAGETYPE_PNG) {
+                if ($type !== IMAGETYPE_JPEG) {
                     imagealphablending($resized, false);
                     imagesavealpha($resized, true);
                     imagefill($resized, 0, 0, imagecolorallocatealpha($resized, 0, 0, 0, 127));
@@ -74,6 +73,15 @@ class ImageOptimizer
                 $image = $resized;
             }
 
+            // Only after downscaling: rotating needs a second copy of the image, and a full-size phone photo
+            // does not fit in memory twice
+            if ($type === IMAGETYPE_JPEG) {
+                $image = $this->applyExifOrientation($image, $path);
+                if ($image === null) {
+                    return ['reason' => 'unknown EXIF orientation, kept original'] + $result;
+                }
+            }
+
             $tmp = $path . '.opt-tmp';
             if ($type === IMAGETYPE_JPEG) {
                 imageinterlace($image, true);
@@ -81,7 +89,7 @@ class ImageOptimizer
             } else {
                 imagealphablending($image, false);
                 imagesavealpha($image, true);
-                $ok = imagepng($image, $tmp, 9);
+                $ok = $type === IMAGETYPE_WEBP ? imagewebp($image, $tmp, self::JPEG_QUALITY) : imagepng($image, $tmp, 9);
             }
             imagedestroy($image);
 
@@ -110,6 +118,19 @@ class ImageOptimizer
             }
             return ['reason' => 'error: ' . $e->getMessage()] + $result;
         }
+    }
+
+    /**
+     * Running out of memory cannot be caught: the upload would end in a blank error page. So check first, and give
+     * PHP more memory for a large photo, up to a limit that a small server can handle.
+     */
+    private function fitsInMemory(int $width, int $height): bool
+    {
+        $limit = ini_parse_quantity((string) ini_get('memory_limit'));
+        $needed = memory_get_usage(true) + $width * $height * 5 + 24 * 1024 * 1024;
+
+        return $limit <= 0 || $needed <= $limit
+            || ($needed <= self::MEMORY_LIMIT && ini_set('memory_limit', (string) self::MEMORY_LIMIT) !== false);
     }
 
     /**

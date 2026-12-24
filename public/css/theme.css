@@ -194,7 +194,16 @@ html.dark .tracking-steps li.done:not(:last-child)::after { background: #63b3ed;
     .invoice * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
 
-/* ---------- Product cards: every card in a row has the same width and height, whatever its text or image ---------- */
+/* ---------- Cards: every card on a page has the same width and height, whatever its text or image ----------
+ * card-grid: all rows are as high as the highest one, so a new card alone in the last row is not smaller.
+ * lines-N:   the text always takes up exactly N lines; longer text is cut off with "...". */
+.card-grid { grid-auto-rows: 1fr; }
+.card-grid > * { height: 100%; min-width: 0; }
+.lines-1, .lines-2, .lines-3 { display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; min-width: 0; }
+.lines-1 { -webkit-line-clamp: 1; line-clamp: 1; min-height: 1lh; word-break: break-all; }
+.lines-2 { -webkit-line-clamp: 2; line-clamp: 2; min-height: 2lh; }
+.lines-3 { -webkit-line-clamp: 3; line-clamp: 3; min-height: 3lh; }
+
 .product-card, .product { width: 100%; min-width: 0; max-width: none !important; overflow-wrap: anywhere; }
 .product-card :is(h3, h5), .product h5 { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; min-height: 3.5rem; }
 .product-card > *, .product > *, .product-card .flex > * { min-width: 0; }
@@ -210,4 +219,3 @@ html.dark .product-card img, html.dark .product img { background-color: #4a5568;
 .product-slide > .grid { height: 100%; }
 .product-slide .product-card { height: 100%; display: flex; flex-direction: column; }
 .product-slide .product-card .exporter-info { margin-top: auto; }
-.product-slide .product-description { min-height: 2.5rem; }

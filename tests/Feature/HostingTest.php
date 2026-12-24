@@ -35,6 +35,41 @@ class HostingTest extends TestCase
         $this->get('/' . $path)->assertNotFound();
     }
 
+    public function test_a_webp_photo_with_a_wrong_name_can_be_uploaded_and_shown(): void
+    {
+        Storage::fake('uploads', ['throw' => true]);
+        $file = tempnam(sys_get_temp_dir(), 'webp');
+        imagewebp(imagecreatetruecolor(2000, 1000), $file);
+        $this->actingAs(User::create(['name' => 'Sari', 'email' => 'sari@example.com', 'password' => 'secret-password', 'role' => 'ekspor', 'phone' => '0811', 'country' => 'Indonesia']));
+
+        $this->postJson(route('product.store'), [
+            'product_name' => 'Kopi', 'product_description' => 'Enak', 'category' => 'Food & Beverages', 'price' => 10, 'stock_quantity' => 5,
+            'weight' => 1, 'country_of_origin' => 'Indonesia', 'product_image' => new UploadedFile($file, 'photo.jpg', null, null, true),
+        ])->assertOk();
+        @unlink($file);
+
+        $image = \App\Models\Product::sole()->product_image;
+        $this->assertStringEndsWith('.webp', $image);
+        $response = $this->get('/' . $image)->assertOk()->assertHeader('Content-Type', 'image/webp');
+        $this->assertSame(1200, getimagesizefromstring($response->getContent())[0]);
+    }
+
+    public function test_a_large_portrait_photo_of_a_phone_is_turned_upright_with_little_memory(): void
+    {
+        // A JPEG with the EXIF tag "turn right" that phones write for portrait photos
+        $file = tempnam(sys_get_temp_dir(), 'jpg');
+        imagejpeg(imagecreatetruecolor(4000, 3000), $file, 60);
+        $exif = "Exif\0\0MM\0\x2A\0\0\0\x08\0\x01\x01\x12\0\x03\0\0\0\x01\0\x06\0\0\0\0\0\0";
+        file_put_contents($file, substr_replace(file_get_contents($file), "\xFF\xE1" . pack('n', strlen($exif) + 2) . $exif, 2, 0));
+
+        memory_reset_peak_usage();
+        $before = memory_get_usage();
+        $this->assertTrue((new \App\Services\ImageOptimizer())->optimize($file, 1200)['optimized']);
+        $this->assertLessThan(80 * 1024 * 1024, memory_get_peak_usage() - $before);
+        $this->assertSame([900, 1200], array_slice(getimagesize($file), 0, 2));
+        @unlink($file);
+    }
+
     public function test_only_images_can_be_requested(): void
     {
         foreach (['uploads/products/x.php', 'uploads/other/x.jpg', 'uploads/products/..%2F..%2F.env', 'uploads/products/missing.jpg'] as $path) {

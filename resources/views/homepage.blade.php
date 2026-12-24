@@ -168,7 +168,7 @@
             <h3 class="text-3xl font-bold text-blue-900 mb-12 text-center">Customer Testimonials</h3>
 
             @if(isset($testimonials) && $testimonials->count() > 0)
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-6xl mx-auto">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-6xl mx-auto card-grid">
                     @foreach($testimonials->take(3) as $testimonial)
                         <div class="bg-blue-50 p-8 rounded-lg shadow hover:shadow-lg transition text-center card-animate">
                             <!-- Anonymous Profile Picture -->
@@ -181,13 +181,13 @@
                             </div>
 
                             <!-- Message from Contact Us -->
-                            <p class="text-blue-700 mb-4 line-clamp-3">
+                            <p class="lines-3 text-blue-700 mb-4">
                                 "{{ Str::limit($testimonial->message, 120) }}"
                             </p>
 
                             <!-- Name and Email -->
-                            <h4 class="font-semibold text-blue-800">{{ $testimonial->name }}</h4>
-                            <span class="text-sm text-blue-600">{{ $testimonial->email }}</span>
+                            <h4 class="lines-1 font-semibold text-blue-800">{{ $testimonial->name }}</h4>
+                            <span class="lines-1 text-sm text-blue-600">{{ $testimonial->email }}</span>
 
                             <!-- Date -->
                             <div class="mt-2">
@@ -201,7 +201,7 @@
                 @if($testimonials->count() > 3)
                     <div class="mt-12">
                         <h4 class="text-xl font-semibold text-blue-900 mb-6 text-center">More Customer Feedback</h4>
-                        <div class="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-6xl mx-auto">
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-6xl mx-auto card-grid">
                             @foreach($testimonials->skip(3)->take(3) as $testimonial)
                                 <div class="bg-gray-50 p-6 rounded-lg shadow hover:shadow-lg transition text-center card-animate">
                                     <div
@@ -211,10 +211,10 @@
                                                 clip-rule="evenodd"></path>
                                         </svg>
                                     </div>
-                                    <p class="text-gray-700 mb-3 text-sm line-clamp-2">
+                                    <p class="lines-2 text-gray-700 mb-3 text-sm">
                                         "{{ Str::limit($testimonial->message, 80) }}"
                                     </p>
-                                    <h5 class="font-medium text-gray-800 text-sm">{{ $testimonial->name }}</h5>
+                                    <h5 class="lines-1 font-medium text-gray-800 text-sm">{{ $testimonial->name }}</h5>
                                     <span class="text-xs text-gray-500">{{ $testimonial->created_at->format('M d, Y') }}</span>
                                 </div>
                             @endforeach

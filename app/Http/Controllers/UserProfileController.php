@@ -71,7 +71,7 @@ class UserProfileController extends Controller
     public function uploadProfilePicture(Request $request)
     {
         $validator = Validator::make($request->all(), [
-            'profile_picture' => 'required|image|mimes:jpeg,png,jpg,gif|max:2048'
+            'profile_picture' => 'required|image|mimes:jpeg,png,jpg,gif,webp|max:5120'
         ]);
 
         if ($validator->fails()) {

@@ -24,8 +24,41 @@
         return data;
     }
 
+    /* ---------- Photos ----------
+     * Photos are made smaller before they are sent. That keeps every photo of a phone below the upload limit, and
+     * formats that the server does not know (AVIF, HEIC on Apple devices) become a normal JPEG or PNG. */
+    async function photo(file, maxSide = 1600) {
+        const url = URL.createObjectURL(file);
+        try {
+            const image = new Image();
+            image.src = url;
+            await image.decode().catch(() => { throw new Error('This picture cannot be opened. Please choose a JPG, PNG or WebP picture.'); });
+            const scale = Math.min(1, maxSide / Math.max(image.naturalWidth, image.naturalHeight));
+            const known = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'].includes(file.type);
+            if (file.type === 'image/gif' && file.size <= 5 * 1024 * 1024) return file; // keeps the animation
+            if (known && scale === 1 && file.size <= 1024 * 1024) return file;
+
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+            canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+            const context = canvas.getContext('2d');
+            context.drawImage(image, 0, 0, canvas.width, canvas.height);
+            const toBlob = (type) => new Promise((resolve) => canvas.toBlob(resolve, type, 0.88));
+            // PNG only where the picture has see-through parts: a photo saved as PNG is far too large
+            const pixels = file.type === 'image/jpeg' ? [] : context.getImageData(0, 0, canvas.width, canvas.height).data;
+            let transparent = false;
+            for (let i = 3; i < pixels.length && !transparent; i += 4) transparent = pixels[i] < 255;
+            const blob = await toBlob(transparent ? 'image/png' : 'image/jpeg');
+            if (!blob) return file;
+            return new File([blob], transparent ? 'photo.png' : 'photo.jpg', { type: blob.type });
+        } finally {
+            URL.revokeObjectURL(url);
+        }
+    }
+
     window.site = {
         send,
+        photo,
         get: (url) => send(url, null, 'GET'),
         confirm: (title, text) => Swal.fire({
             title, text, icon: 'question', showCancelButton: true, confirmButtonText: 'Yes', cancelButtonText: 'Cancel',

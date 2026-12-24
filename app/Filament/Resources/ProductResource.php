@@ -69,7 +69,7 @@ class ProductResource extends Resource
                 Forms\Components\FileUpload::make('new_product_image')
                     ->label('Product image')
                     ->image()
-                    ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/gif'])
+                    ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/gif', 'image/webp'])
                     ->maxSize(5120)
                     ->storeFiles(false)
                     ->helperText(fn (?Product $record): ?string => $record?->product_image ? 'Leave empty to keep the current image.' : null),

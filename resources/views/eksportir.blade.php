@@ -159,23 +159,23 @@
 
         <div class="mt-12">
             @if(isset($recentComments) && $recentComments->count() > 0)
-                <div class="comment grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div class="comment grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 card-grid">
                     @foreach($recentComments as $comment)
                         <div class="p shadow-md rounded-lg overflow-hidden hover:shadow-lg transition">
                             <div class="p-4">
                                 <div class="flex items-center mb-4">
                                     @if($comment->user->profile_picture)
                                         <img src="{{ asset($comment->user->profile_picture) }}" alt="{{ $comment->user->name }}"
-                                            class="w-12 h-12 rounded-full mr-4 object-cover">
+                                            class="w-12 h-12 shrink-0 rounded-full mr-4 object-cover">
                                     @else
                                         <div
-                                            class="w-12 h-12 rounded-full mr-4 bg-gradient-to-r from-blue-500 to-indigo-500 flex items-center justify-center text-white font-bold">
+                                            class="w-12 h-12 shrink-0 rounded-full mr-4 bg-gradient-to-r from-blue-500 to-indigo-500 flex items-center justify-center text-white font-bold">
                                             {{ strtoupper(substr($comment->user->name, 0, 1)) }}
                                         </div>
                                     @endif
-                                    <div>
-                                        <h4 class="font-semibold text-lg">{{ $comment->user->name }}</h4>
-                                        <p class="text-orange-500 text-sm">{{ $comment->user->country }}</p>
+                                    <div class="min-w-0">
+                                        <h4 class="lines-1 font-semibold text-lg">{{ $comment->user->name }}</h4>
+                                        <p class="lines-1 text-orange-500 text-sm">{{ $comment->user->country }}</p>
                                         <div class="flex text-yellow-400 text-xs mt-1">
                                             @for($i = 1; $i <= 5; $i++)
                                                 @if($i <= $comment->rating)
@@ -187,10 +187,10 @@
                                         </div>
                                     </div>
                                 </div>
-                                <p class="buyer-card-text mb-2 text-sm text-gray-600">
+                                <p class="buyer-card-text lines-1 mb-2 text-sm text-gray-600">
                                     <strong>Product:</strong> {{ Str::limit($comment->product->product_name, 30) }}
                                 </p>
-                                <p class="buyer-card-text mb-4">"{{ Str::limit($comment->comment_text, 80) }}"</p>
+                                <p class="buyer-card-text lines-3 mb-4">"{{ Str::limit($comment->comment_text, 80) }}"</p>
                                 <div class="flex justify-between items-center">
                                     <span class="text-sm text-gray-500">{{ $comment->created_at->diffForHumans() }}</span>
                                 </div>

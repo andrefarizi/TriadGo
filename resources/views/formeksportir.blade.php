@@ -100,7 +100,7 @@
                             <div
                                 class="border-2 border-dashed border-blue-300 dark:border-gray-600 rounded-lg p-8 text-center">
                                 <div id="imagePreview" class="hidden">
-                                    <img id="previewImg" src="" alt="Preview"
+                                    <img id="previewImg" alt="Preview"
                                         class="w-full h-48 object-cover rounded-lg mb-4">
                                     <button type="button" onclick="removeImage()"
                                         class="text-red-600 dark:text-red-400 hover:text-red-800 dark:hover:text-red-300 text-sm">Remove
@@ -120,7 +120,7 @@
                                             class="cursor-pointer bg-blue-600 dark:bg-blue-500 text-white px-4 py-2 rounded-md hover:bg-blue-700 dark:hover:bg-blue-600 transition">
                                             Choose Image
                                         </label>
-                                        <p class="text-sm text-gray-500 dark:text-gray-400 mt-2">PNG, JPG up to 5MB</p>
+                                        <p class="text-sm text-gray-500 dark:text-gray-400 mt-2">JPG, PNG or WebP. Large photos are made smaller automatically.</p>
                                     </div>
                                 </div>
                             </div>
@@ -293,19 +293,25 @@
     <script>
 
         // Image Preview Function
-        function previewImage(input) {
-            if (input.files && input.files[0]) {
-                const reader = new FileReader();
-                reader.onload = function (e) {
-                    document.getElementById('previewImg').src = e.target.result;
-                    document.getElementById('imagePreview').classList.remove('hidden');
-                    document.getElementById('uploadArea').classList.add('hidden');
-                };
-                reader.readAsDataURL(input.files[0]);
+        let productPhoto = null; // the chosen picture, already made smaller
+
+        async function previewImage(input) {
+            if (!input.files || !input.files[0]) return;
+            try {
+                productPhoto = site.photo(input.files[0]);
+                const preview = document.getElementById('previewImg');
+                preview.src = URL.createObjectURL(await productPhoto);
+                document.getElementById('imagePreview').classList.remove('hidden');
+                document.getElementById('uploadArea').classList.add('hidden');
+                checkImageInput();
+            } catch (error) {
+                removeImage();
+                site.error(error.message);
             }
         }
 
         function removeImage() {
+            productPhoto = null;
             document.getElementById('productImage').value = '';
             document.getElementById('imagePreview').classList.add('hidden');
             document.getElementById('uploadArea').classList.remove('hidden');
@@ -425,7 +431,7 @@
             }
 
             // Form submission with AJAX
-            document.getElementById('productForm').addEventListener('submit', function (e) {
+            document.getElementById('productForm').addEventListener('submit', async function (e) {
                 e.preventDefault();
 
                 if (!validateAll()) {
@@ -457,10 +463,8 @@
                 formData.append('_token', document.querySelector('meta[name="csrf-token"]').getAttribute('content'));
 
                 // Add product image if selected
-                const productImage = document.getElementById('productImage');
-                if (productImage.files && productImage.files[0]) {
-                    formData.append('product_image', productImage.files[0]);
-                }
+                const image = await productPhoto;
+                if (image) formData.append('product_image', image);
 
                 // Show loading
                 const isDark = document.documentElement.classList.contains('dark');

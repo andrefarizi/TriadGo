@@ -182,5 +182,5 @@ Route::fallback(function () {
 
 // Uploaded images that are not in public/uploads come from the bucket. No session: images need no login.
 Route::get('/uploads/{folder}/{name}', \App\Http\Controllers\UploadController::class)
-    ->where(['folder' => 'products|profiles', 'name' => '[A-Za-z0-9_-]+\.(jpe?g|png|gif)'])
+    ->where(['folder' => 'products|profiles', 'name' => '[A-Za-z0-9_-]+\.(jpe?g|png|gif|webp)'])
     ->withoutMiddleware('web');
