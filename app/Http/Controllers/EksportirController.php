@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Services\SeaVoyages;
 use App\Models\Comment;
 use App\Models\Product;
 use Illuminate\Support\Facades\Auth;
@@ -68,7 +67,7 @@ class EksportirController extends Controller
                 'totalComments',
                 'averageRating',
                 'totalProducts'
-            ) + ['voyages' => SeaVoyages::for(Auth::user())]);
+            ));
 
         } catch (\Exception $e) {
             Log::error('Eksportir home error: ' . $e->getMessage());
@@ -78,7 +77,6 @@ class EksportirController extends Controller
                 'totalComments' => 0,
                 'averageRating' => 0,
                 'totalProducts' => 0,
-                'voyages' => SeaVoyages::examples(),
             ]);
         }
     }

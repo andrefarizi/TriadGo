@@ -22,6 +22,11 @@ Paket yang dipakai: **Railway Free**, $0, tanpa kartu kredit. Kalau jatah $5 per
 4. Klik **Create > Bucket**, beri nama `uploads`.
 5. Klik layanan web > **Settings > Networking > Generate Domain**. Ini alamat web kamu.
 
+6. Masih di **Settings**, bagian **Deploy** (Railway tidak lagi membaca `railway.json` untuk layanan baru, jadi isi sendiri):
+   - **Add pre-deploy step**: `sh deploy/release.sh`. Ini membuat tabel, data contoh, dan akun admin.
+   - **Healthcheck**: `/up`
+   - **Serverless**: aktifkan, supaya jatah gratis lebih awet.
+
 ## 3. Isi variabel
 
 Layanan web > **Variables > Raw Editor**, tempel ini dan isi bagian yang kosong:

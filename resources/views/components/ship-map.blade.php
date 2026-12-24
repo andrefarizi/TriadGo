@@ -1,4 +1,4 @@
-{{-- Animated shipping map. $voyages: list of CheckoutOrder::voyage() / SeaVoyages::examples() --}}
+{{-- Animated shipping map. $voyages: list of CheckoutOrder::voyage() --}}
 @props(['voyages'])
 <div {{ $attributes->merge(['class' => 'ship-map']) }} data-voyages="{{ json_encode(array_values($voyages)) }}">
     <div class="ship-map-sea"></div>

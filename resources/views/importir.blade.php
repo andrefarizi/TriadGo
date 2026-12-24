@@ -148,8 +148,8 @@
                 Find Products here
             </a>
         </div>
-        <div class="w-full md:w-1/2 min-w-0 mt-10 md:mt-0">
-            <x-ship-map :voyages="$voyages" />
+        <div class="w-full md:w-1/2 min-w-0 mt-10 md:mt-0 flex justify-center fade-in-up">
+            <img src="https://ik.imagekit.io/hplmjgnnw/containershipV2%20(1).png?updatedAt=1748035307076" alt="Impor photo" class="floating-img w-[500px] max-w-full h-auto md:ml-6" />
         </div>
     </section>
 

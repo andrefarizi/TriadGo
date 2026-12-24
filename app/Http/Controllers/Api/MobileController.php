@@ -17,7 +17,6 @@ use App\Models\Comment;
 use App\Models\Product;
 use App\Services\CheckoutService;
 use App\Services\SeaRoute;
-use App\Services\SeaVoyages;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -35,7 +34,6 @@ class MobileController extends Controller
         return response()->json([
             'testimonials' => $this->data($web->home())['testimonials']
                 ->map(fn ($t) => ['name' => $t->name, 'message' => $t->message])->values(),
-            'voyages' => SeaVoyages::examples(),
             'countries' => SeaRoute::dialCodes(),
         ]);
     }
@@ -59,7 +57,6 @@ class MobileController extends Controller
 
         return response()->json([
             'products' => $data['topProducts']->map(Present::product(...))->values(),
-            'voyages' => $data['voyages'],
         ]);
     }
 
@@ -120,7 +117,6 @@ class MobileController extends Controller
             'total_reviews' => $data['totalComments'],
             'average_rating' => round((float) $data['averageRating'], 1),
             'reviews' => $this->comments($data['recentComments']),
-            'voyages' => $data['voyages'],
         ]);
     }
 

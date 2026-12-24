@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Models\Contactus;
-use App\Services\SeaVoyages;
 use Illuminate\Support\Facades\Log;
 
 class PageController extends Controller
@@ -17,7 +16,6 @@ class PageController extends Controller
 
             return view('homepage', [
                 'testimonials' => $testimonials,
-                'voyages' => SeaVoyages::examples(),
             ]);
 
         } catch (\Exception $e) {
@@ -27,7 +25,6 @@ class PageController extends Controller
             // Return with empty collection
             return view('homepage', [
                 'testimonials' => collect([]),
-                'voyages' => SeaVoyages::examples(),
             ]);
         }
     }

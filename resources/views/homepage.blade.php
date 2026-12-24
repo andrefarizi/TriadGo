@@ -89,8 +89,8 @@
                 Send Us Testimonials
             </a>
         </div>
-        <div class="w-full md:w-1/2 min-w-0 mt-10 md:mt-0">
-            <x-ship-map :voyages="$voyages" />
+        <div class="w-full md:w-1/2 min-w-0 mt-10 md:mt-0 flex justify-center">
+            <img src="{{ asset('triadgo.jpg') }}" alt="Ekspor Impor" class="floating-img w-full h-auto md:ml-7" />
         </div>
     </section>
 

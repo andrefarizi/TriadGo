@@ -6,7 +6,6 @@ namespace App\Http\Controllers;
 use App\Models\Product;
 use App\Models\CheckoutOrder;
 use App\Models\User;
-use App\Services\SeaVoyages;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\Request;
 
@@ -21,9 +20,7 @@ class ImportirController extends Controller
                              ->limit(6)
                              ->get();
 
-        $voyages = SeaVoyages::for(Auth::user());
-
-        return view('importir', compact('topProducts', 'voyages'));
+        return view('importir', compact('topProducts'));
     }
 
     public function catalog(Request $request)

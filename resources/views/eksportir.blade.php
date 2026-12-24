@@ -65,8 +65,8 @@
                 </a>
             </div>
         </div>
-        <div class="w-full md:w-1/2 min-w-0 mt-10 md:mt-0">
-            <x-ship-map :voyages="$voyages" />
+        <div class="w-full md:w-1/2 min-w-0 mt-10 md:mt-0 flex justify-center">
+            <img src="https://acetforafrica.org/wp-content/uploads/2023/03/DEPTH-world_letter-E.png" alt="Export Illustration" class="floating-img w-full max-w-lg h-auto" />
         </div>
     </section>
 
